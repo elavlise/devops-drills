@@ -1,0 +1,10 @@
+.DS_Store
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+# Ansible vault 密码文件
+.vault_pass*
+# 环境变量文件
+.env
