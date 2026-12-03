@@ -1,0 +1,28 @@
+
+# =====================================================================
+# 练习 3 的一部分：本课目录的 .gitignore
+# 它对本目录和所有子目录（01-、02-、03-）都生效。
+#
+# 每个 TODO 下面写一行规则：
+# =====================================================================
+
+# TODO: 忽略每个子目录里 terraform init 生成的 .terraform/ 目录
+#       （里面是 provider 二进制，几十 MB，而且和你的 CPU 架构绑定）
+
+# TODO: 忽略 state 文件（terraform.tfstate）
+
+# TODO: 忽略 state 的备份文件（terraform.tfstate.backup，以及带时间戳的 terraform.tfstate.1733212345.backup）
+
+# TODO: 忽略 Terraform 崩溃时生成的 crash.log
+
+# 警告：.terraform.lock.hcl 必须提交到 git，绝对不能被忽略！
+#       想偷懒写一行 .terraform* 的，check.sh 会抓你。
+# terraform init 下载的 provider 和模块缓存
+.terraform/
+
+# state 及其备份：可能含明文密钥，绝不进 git
+*.tfstate
+*.tfstate.*
+
+# 崩溃日志：可能含敏感信息
+crash.log
