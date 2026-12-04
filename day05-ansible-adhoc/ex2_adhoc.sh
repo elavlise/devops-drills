@@ -23,18 +23,18 @@ OUT_DIR="${SCRIPT_DIR}/out/ex2"
 
 echo "== 第 1 步：ping 所有主机 =="
 # TODO: 用 ping 模块，对 all 执行
-
+ansible all -i "$INVENTORY" -m ansible.builtin.ping
 
 echo "== 第 2 步：在 local 组上执行 uname -s =="
 # TODO: 用 command 模块，参数是 uname -s
-
+ansible local -i "$INVENTORY" -m ansible.builtin.command -a "uname -s"
 
 echo "== 第 3 步：在 local 组上创建目录 ${OUT_DIR}，权限 0755 =="
 # TODO: 用 file 模块。提示：path= state= mode=，路径用单引号包住
-
+ansible local -i "$INVENTORY" -m ansible.builtin.file -a "path='${OUT_DIR}' state=directory mode=0755"
 
 echo "== 第 4 步：在 local 组上写文件 ${OUT_DIR}/hello.txt =="
 # 文件内容正好是：hello ansible     （不需要末尾换行）
 # 文件权限：0644
 # TODO: 用 copy 模块。提示：dest= content= mode=
-
+ansible local -i "$INVENTORY" -m ansible.builtin.copy -a "dest='${OUT_DIR}/hello.txt' content='hello ansible' mode=0644"

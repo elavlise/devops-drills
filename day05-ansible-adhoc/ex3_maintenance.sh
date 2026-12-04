@@ -51,13 +51,37 @@ WWW_DIR="${SCRIPT_DIR}/out/www"
 PAGE="${WWW_DIR}/maintenance.html"
 
 # TODO: 写 usage 函数（打印到标准错误，包含 "用法"）
-
+usage() {
+    echo "用法: ex3_maintenance.sh on|off" >&2
+}
 
 # TODO: 写 precheck 函数：对 web 组 ping，失败就往标准错误说明原因并 exit 1
-
+precheck() {
+    if ! ansible web -i "${INVENTORY}" -m ansible.builtin.ping ; then
+        echo "cannot reach" >&2
+        exit 1
+    fi
+}
 
 # TODO: 检查参数个数，不是 1 个就 usage 并 exit 2
-
+if [[ $# -ne 1 ]]; then
+    usage
+    exit 2
+fi
 
 # TODO: 用 case 处理 on / off / 其他（其他 → usage 并 exit 2）
-
+case "$1" in
+    on)
+      precheck
+      ansible web -i "$INVENTORY" -m ansible.builtin.file -a "path='${WWW_DIR}' state=directory mode=0755"
+      ansible web -i "${INVENTORY}" -m ansible.builtin.copy -a "dest='${PAGE}' content='<h1>Under maintenance</h1>' mode=0644"
+      ;;
+    off)
+        precheck
+        ansible web -i "$INVENTORY" -m ansible.builtin.file -a "path='${PAGE}' state=absent"
+        ;;
+*)
+    usage
+    exit 2
+    ;;
+esac
