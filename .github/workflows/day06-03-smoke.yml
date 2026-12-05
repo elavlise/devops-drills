@@ -1,0 +1,86 @@
+# =============================================================================
+# Day 06 · 练习 3（小实战）：仓库冒烟检查 workflow
+# =============================================================================
+# 背景：你的 devops-drills 仓库里会越来越多 .sh 脚本。你要写一个 workflow，
+# 每次 push 都自动检查所有 shell 脚本有没有语法错误，同时把 runner 的环境
+# 信息写进运行摘要，方便以后排障。这个文件只给了名字，其余全部你自己写。
+#
+# 要求：
+#   1. 顶层 name：day06 smoke；触发条件：push
+#   2. 顶层 permissions：只给 contents: read，不多不少
+#   3. 顶层 defaults：让所有 run 默认用 shell: bash（这样每个 run 都带上
+#      -eo pipefail，README 里有解释）
+#   4. 两个 job，并行执行（所以不要写 needs）：
+#
+#      a) job id：repo-check
+#         - runs-on: ubuntu-24.04；timeout-minutes 为 1 到 10 的整数
+#         - 第 1 个 step：用 actions/checkout@v6 把仓库代码拉到 runner 上
+#         - 名为 "Syntax check shell scripts" 的 step：
+#             * 找出仓库里所有 *.sh 文件（包括子目录），排除 .git 目录
+#             * 注意：文件名和目录名里可能有空格
+#             * 对每个文件运行 bash -n 检查语法
+#             * 有任何一个文件不通过 → 这个 step 失败（非 0 退出）
+#             * 必须把所有文件都检查完、把每个坏文件都报出来，
+#               不准遇到第一个坏文件就停
+#             * 全部通过 → 退出码 0
+#
+#      b) job id：runner-report
+#         - runs-on: ubuntu-24.04；timeout-minutes 为 1 到 10 的整数
+#         - 名为 "Runner report" 的 step，向 $GITHUB_STEP_SUMMARY 追加：
+#             * 一行：## Runner report
+#             * 内核信息：uname -sr 的输出
+#             * 操作系统名称：从 /etc/os-release 里的 PRETTY_NAME 取出来
+#               （在 ubuntu-24.04 上它应该包含 "Ubuntu 24.04"）
+#
+# 写完运行：bash day06-cicd-first-workflow/check.sh
+# =============================================================================
+
+name: day06 smoke
+
+# TODO: on
+on: push
+permissions:
+  contents: read
+
+
+# TODO: permissions
+
+# TODO: defaults
+defaults:
+  run:
+    shell: bash
+# TODO: jobs（repo-check 和 runner-report）
+jobs:
+  repo-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:                          # 给这个 action 传参数
+          persist-credentials: false
+      - name: Syntax check shell scripts
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            if ! bash -n "$file"; then
+              echo "::error file=${file}::bash -n failed"
+              status=1
+            fi
+          done < <(find . -type f -name '*.sh' -not -path './.git/*' -print0)
+          exit "${status}"
+          # TODO：第 4 块
+
+  runner-report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Runner report
+        run: |
+          os_name="$(sed -n 's/^PRETTY_NAME="\(.*\)"$/\1/p' /etc/os-release)"
+          {
+            echo "## Runner report"
+            echo "- kernel: $(uname -sr)"
+            echo "- os: ${os_name}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # TODO：第 3 块

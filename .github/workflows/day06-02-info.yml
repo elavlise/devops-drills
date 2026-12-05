@@ -1,0 +1,52 @@
+# =============================================================================
+# Day 06 · 练习 2（基础）：修好这个写错的 workflow
+# =============================================================================
+# 下面这个 workflow 是一个同事写的，push 上去直接报错。里面一共 6 处错误：
+#   触发器拼错、runs-on 键名写错、steps 键名写错、一处缩进错、
+#   一处多行脚本写法错、一处不安全的写法（脚本注入风险）。
+# 每处错误旁边都有 TODO。全部修好后要满足：
+#
+#   1. 顶层 name：day06 info；触发条件：push
+#   2. 只有一个 job，id 为 info；runs-on: ubuntu-24.04；
+#      timeout-minutes 为 1 到 10 之间的整数
+#   3. 名为 "Show context" 的 step，输出恰好 3 行（不多不少）：
+#        sha=<当前 commit 的完整 SHA>
+#        branch=<分支名>
+#        actor=<触发这次运行的用户名>
+#      必须使用 runner 自带的环境变量 GITHUB_SHA / GITHUB_REF_NAME / GITHUB_ACTOR。
+#      run 里不准出现 "${{ github." 这种写法（README「脚本注入」一节讲为什么）。
+#   4. 名为 "Write summary" 的 step：
+#      - 在这个 step 上写 shell: bash
+#      - 把下面 3 行「追加」到 $GITHUB_STEP_SUMMARY 指向的文件里：
+#          ## day06 info
+#          - sha: <完整 SHA>
+#          - branch: <分支名>
+#
+# 写完运行：bash day06-cicd-first-workflow/check.sh
+# =============================================================================
+
+name: day06 info
+
+on: push                         # TODO: 错误 1
+
+jobs:
+  info:
+    runs-on: ubuntu-24.04         # TODO: 错误 2
+    timeout-minutes: 5
+    steps:                         # TODO: 错误 3
+      - name: Show context
+        run: |
+          echo "sha=$GITHUB_SHA"
+          echo "branch=$GITHUB_REF_NAME"
+          echo "actor=$GITHUB_ACTOR"
+        # TODO: 错误 4 在上面这个 run 里，找出来
+
+      - name: Write summary
+        shell: bash                 # TODO: 错误 5
+        run: |
+          {
+          echo "## day06 info"
+          echo "- sha: $GITHUB_SHA"
+          echo "- branch: $GITHUB_REF_NAME"
+          } >> "$GITHUB_STEP_SUMMARY"
+        # TODO: 错误 6 在上面这个 run 里；另外 "- branch:" 那一行还没写
