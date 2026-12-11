@@ -1,0 +1,15 @@
+# 你在练习目录里手动 terraform init / apply 时会生成这些，不要提交
+# provider 插件目录（几十 MB 的二进制，每台机器 init 时自己下载）
+.terraform/
+# state 文件：Terraform 第 5 课详讲；真实项目里它可能含密码，绝不能进 git
+*.tfstate
+*.tfstate.*
+
+# 练习 apply 出来的产物
+ex1_fill/hello.txt
+ex1_fill/copy.txt
+ex2_fix/inventory.txt
+ex3_appconf/app.conf
+ex3_appconf/RUNBOOK.txt
+
+# 注意：.terraform.lock.hcl 不在这里 —— 真实项目里它应该提交（Terraform 第 6 课详讲）
