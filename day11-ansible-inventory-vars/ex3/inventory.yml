@@ -1,0 +1,46 @@
+---
+# ============================================================
+# 练习 3（骨架）· YAML 格式 inventory + 变量优先级
+# ------------------------------------------------------------
+# 机器：
+#   stg-web1                预发环境的 web
+#   prod-web1、prod-web2    生产环境的 web
+#   prod-db1                生产环境的数据库
+#
+# 分组（4 个组都直接挂在 all.children 下面，一台机器可以出现在多个组里）：
+#   web     = stg-web1、prod-web1、prod-web2
+#   db      = prod-db1
+#   staging = stg-web1
+#   prod    = prod-web1、prod-web2、prod-db1
+#
+# 规则：
+#   - 本文件只管「有哪些机器、怎么分组」，不许写 vars:
+#     变量全部放到 group_vars/ 和 host_vars/ 的文件里（那些文件里也有 TODO）
+#   - YAML 用 2 个空格缩进，不许用 Tab
+#   - 主机名后面要跟冒号，例如  prod-web1:
+#
+# 自查：
+#   ansible-inventory -i ex3/inventory.yml --graph
+# ============================================================
+all:
+  children:
+    web:
+      hosts:
+        # TODO 1: 3 台主机，每台一行（3 行）
+        stg-web1:
+        prod-web1:
+        prod-web2:
+    db:
+      hosts:
+        # TODO 2: 1 台主机（1 行）
+        prod-db1:
+    # TODO 3: staging 组（3 行：组名、hosts、主机）
+    staging:
+      hosts:
+        stg-web1:
+    # TODO 4: prod 组（5 行：组名、hosts、3 台主机）
+    prod:
+      hosts:
+        prod-web1:
+        prod-web2:
+        prod-db1:

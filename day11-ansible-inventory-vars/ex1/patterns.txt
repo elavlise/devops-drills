@@ -1,0 +1,12 @@
+# 练习 1 · 主机模式（host pattern）
+# 在 = 后面直接写模式，不要加引号，不要加空格。
+# 只能用组名（不许直接写 web1、stg-web1 这类主机名）。
+#
+# TODO 5: 选出「既在 prod 组、又在 web 组」的主机 —— 必须用交集写法 :&
+P1=prod:&web
+#
+# TODO 6: 选出「在 web 组、但不在 prod 组」的主机 —— 必须用排除写法 :!
+P2=web:!prod
+#
+# 自查（zsh 里模式必须用单引号包住）：
+#   ansible -i ex1/inventory.ini '你的模式' --list-hosts

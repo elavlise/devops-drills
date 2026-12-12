@@ -1,0 +1,6 @@
+---
+# 练习 1 · host_vars/db1.yml
+# 这个文件名叫 db1.yml，所以里面的变量只对「db1 这一台主机」生效。
+#
+# TODO 4: 定义变量 db_role，值是 primary（1 行）
+db_role: primary

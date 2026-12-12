@@ -1,0 +1,4 @@
+---
+# TODO 6: prod 组共同的变量（2 行：env_name 和 log_level）
+env_name: prod
+log_level: warn

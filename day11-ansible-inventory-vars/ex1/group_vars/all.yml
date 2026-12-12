@@ -1,0 +1,7 @@
+---
+# 已写好，不用改。
+# group_vars/all.yml 里的变量对 inventory 里「所有主机」生效。
+# 我们的主机名都是假的（web1、db1……），实际都连本机：
+ansible_connection: local
+# 目标就是本机，直接用运行 Ansible 的那个 Python，免得 macOS 上报解释器警告
+ansible_python_interpreter: "{{ ansible_playbook_python }}"

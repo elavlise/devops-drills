@@ -1,0 +1,7 @@
+---
+# 练习 1 · group_vars/prod.yml
+# 这个文件名叫 prod.yml，所以里面的变量只对「prod 组」的主机生效
+# （包括 prod 子组里的主机：web1、web2、db1）。
+#
+# TODO 3: 定义变量 app_env，值是 prod（1 行，YAML 写法 key: value）
+app_env: prod

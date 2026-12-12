@@ -1,0 +1,4 @@
+---
+# prod-web2 正在排查问题，需要打开 debug 日志。
+# TODO 9: 只有这台机器特殊的变量（1 行）
+log_level: debug

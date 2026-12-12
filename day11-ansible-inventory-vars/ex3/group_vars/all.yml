@@ -1,0 +1,22 @@
+---
+# 下面两行已写好，不要改：
+ansible_connection: local
+ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+# 练习 3 的最终目标（用 ansible-inventory --host <主机> --yaml 自查）：
+#
+#   主机        env_name   log_level   app_port
+#   stg-web1    staging    info        8080
+#   prod-web1   prod       warn        8080
+#   prod-web2   prod       debug       8080
+#   prod-db1    prod       warn        5432
+#
+# 规则：每个值只在「最该放的那一层」写一次。
+#   - 大多数机器都一样的值 → 放 all.yml（默认值）
+#   - 一个组共同的值       → 放 group_vars/<组名>.yml
+#   - 只有一台机器特殊     → 放 host_vars/<主机名>.yml
+#   - 只允许 prod-web2 有 host_vars 文件
+#
+# TODO 5: 在这里写所有主机的默认值：log_level 和 app_port（2 行）
+log_level: info
+app_port: 8080
