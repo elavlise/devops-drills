@@ -321,4 +321,4 @@ bash day12-cicd-triggers/check.sh
 5. 选 `day12-ex3-manual-deploy` → Run workflow：
    - 选 prod、取消勾选 dry_run、version 填 `1.2.0` → 应该**失败**，红色报错「prod 只接受 v 开头的正式版本号」；
    - 再跑一次，version 填 `v1.2.0` → 应该成功，日志里有 `DEPLOY v1.2.0 to prod`。
-6. （加分）新建分支 `git switch -c day12-pr-test`，**只改** `day12-cicd-triggers/README.md`，push 这个分支，在 GitHub 上开一个合进 main 的 PR → `day12-ex2-pr-check` **不应该跑**（PR 里只有 .md 改动）。再在这个分支上改 `site/index.html`，push → **应该跑**（这就是 `synchronize`）。看完把 PR 关掉、分支删掉即可。
+6. （加分）新建分支 `git switch -c day12-pr-test`，**只改** `day12-cicd-triggers/README.md`，push 这个分支，在 GitHub 上开一个合进 main 的 PR → `day12-ex2-pr-check` **不应该跑**（PR 里只有 .md 改动）。再在这个分支上改 `site/index.html`，push → **应该跑**（这就是 `synchronize`）。看完把 PR 关掉、分支删掉即可。.
