@@ -1,0 +1,72 @@
+# 练习 3（骨架填空）：带输入参数的手动「部署」workflow（模拟，不会真的部署任何东西）
+#
+# 需求：
+#   - 只能手动触发，触发时要填 3 个参数：
+#       target_env  下拉选择，选项依次是 dev、staging、prod，默认 dev，必填
+#       dry_run     勾选框（布尔），默认勾上（true）—— 默认只演练，防止手滑
+#       version     文本，必填，比如 v1.2.0
+#   - 三个参数通过 env 传进脚本（不许在 run 里直接写 ${{ }}）；
+#   - 安全闸：目标是 prod 且 version 不是以 v 开头时，报错并让 step 失败（演练模式也一样拦）；
+#   - 通过安全闸后：dry_run 为 true 打印「DRY RUN: ...」，否则打印「DEPLOY <version> to <env>」。
+#
+# check.sh 会把 run 里的脚本抠出来，在你电脑上用不同参数真实跑几遍，检查输出和退出码。
+
+name: day12-ex3-manual-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: '部署到哪个环境'
+        type: choice
+        required: true
+        default: dev
+        # TODO 1: 写 options 列表，三个选项依次为 dev、staging、prod（4 行）
+        options:
+          - dev
+          - staging
+          - prod
+      # TODO 2: 新增名为 dry_run 的输入（4 行）：
+      #   description 写 '只演练、不真正部署'；type 是 boolean；default 是 true
+      dry_run:
+        description: '只演练、不真正部署'
+        type: boolean
+        default: true
+      # TODO 3: 新增名为 version 的输入（4 行）：
+      version:
+        description: '要部署的版本号，例如 v1.2.0'
+        type: string
+        required: true
+      #   description 写 '要部署的版本号，例如 v1.2.0'；type 是 string；required 是 true
+
+permissions: # 照抄即可，CI/CD 第 4 课详讲
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 执行部署（模拟）
+        env:
+          # TODO 4: 用 inputs 上下文，把三个输入分别放进 DEPLOY_ENV、DRY_RUN、VERSION（3 行）
+          #   写法仿照 README「知识点 6」的 env 例子。
+          DEPLOY_ENV: ${{ inputs.target_env }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "环境: ${DEPLOY_ENV}  版本: ${VERSION}  演练: ${DRY_RUN}"
+
+          # TODO 5: 把下面 if 后面的 TODO 换成条件（只改这 1 行）：
+          #   「DEPLOY_ENV 等于 prod」并且「VERSION 不是以 v 开头」时，进入分支报错退出。
+          #   README「知识点 6」有 [[ ... && ... ]] 和 v* 模式匹配的例子。
+          if [[ "${DEPLOY_ENV}" == "prod" && "${VERSION}" != v* ]]; then
+            echo "::error::prod 只接受 v 开头的正式版本号，收到: ${VERSION}"
+            exit 1
+          fi
+
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            echo "DRY RUN: 将部署 ${VERSION} 到 ${DEPLOY_ENV}（演练，未执行）"
+          else
+            echo "DEPLOY ${VERSION} to ${DEPLOY_ENV}"
+          fi

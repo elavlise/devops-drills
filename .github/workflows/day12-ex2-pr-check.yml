@@ -1,0 +1,44 @@
+# 练习 2（改错）：一个有 4 处错误的 PR 检查 workflow
+#
+# 需求（改好之后应该做到）：
+#   - 有人向 main 分支开 PR 时运行；PR 推了新 commit、或关掉后重新打开时，也要重新运行；
+#   - 只在 day12-cicd-triggers/ 目录或这个 workflow 文件自己有改动时运行；
+#   - 但如果 day12-cicd-triggers/ 下改的全是 .md 文件（只改文档），不运行；
+#   - 打印 PR 标题和目标分支，而且不能有脚本注入漏洞。
+#
+# 4 处错误都用 BUG 标出来了。只改 BUG 标出的地方，其他行不要动。
+
+name: day12-ex2-pr-check
+
+on:
+  # BUG 1（事件名拼写）：下面这一行的事件名写错了，GitHub 不认识它。
+  pull_request:
+    # BUG 2（逻辑错误）：只写了 opened。PR 推了新 commit、或者被关掉再重新打开时，检查都不会重跑。
+    #   查 README「知识点 4」里 pull_request 的默认 types。
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - 'day12-cicd-triggers/**'
+      - '.github/workflows/day12-ex2-pr-check.yml'
+      - '!day12-cicd-triggers/**/*.md'
+    # BUG 3（过滤器互斥）：paths 和 paths-ignore 不能用在同一个事件上。
+    #   改法方向：删掉下面的 paths-ignore 整块，把「排除 .md」这条规则用 ! 写进上面的 paths 列表。
+    #   注意 ! 规则的位置，见 README「知识点 3」。
+
+permissions: # 照抄即可，CI/CD 第 4 课详讲
+  contents: read
+
+jobs:
+  pr-info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 打印 PR 信息
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        # BUG 4（安全：脚本注入）：PR 标题是任何人都能随便写的文本，不能用 ${{ }} 直接拼进 run。
+        #   改法方向：在上面的 env 里新增 PR_TITLE，run 里改成用 "${PR_TITLE}"。
+        run: |
+          echo "PR 标题: ${PR_TITLE}"
+          echo "目标分支: ${BASE_REF}"

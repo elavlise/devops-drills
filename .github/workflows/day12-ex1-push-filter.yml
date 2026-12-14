@@ -1,0 +1,42 @@
+# 练习 1（填空）：push 过滤器 + 手动触发
+#
+# 需求：
+#   - 只有推送到 main 分支、并且改动了「网站目录」或「这个 workflow 文件自己」时才运行；
+#   - 另外允许在 Actions 页面手动点按钮运行；
+#   - job 里打印触发事件名和分支名。
+#
+# 每个 TODO 只写 1–3 行。写完后在仓库根目录运行：bash day12-cicd-triggers/check.sh
+
+name: day12-ex1-push-filter
+
+on:
+  push:
+    # TODO 1: 只在推送到 main 分支时触发（写 branches，1–2 行）
+    branches:
+      - main
+    # TODO 2: 只在下面两类文件有变化时触发（写 paths，3 行）：
+    #   ① day12-cicd-triggers/site/ 目录下的任何文件（包括子目录里的）
+    #   ② 这个 workflow 文件自己：.github/workflows/day12-ex1-push-filter.yml
+    #   每个模式都用单引号包起来，原因见 README「知识点 3」。
+    paths:
+      - 'day12-cicd-triggers/site/**'
+      - '.github/workflows/day12-ex1-push-filter.yml'
+  # TODO 3: 再加一个手动触发器，不需要任何输入（1 行，注意它和 push 同一层缩进）
+  workflow_dispatch:
+
+permissions: # 照抄即可，CI/CD 第 4 课详讲：把 GITHUB_TOKEN 权限降到只读
+  contents: read
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 显示是谁触发了我
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          # TODO 4: 新增环境变量 BRANCH，值取 github 上下文里的 ref_name（1 行，仿照上一行）
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          echo "触发事件: ${EVENT_NAME}"
+          echo "分支: ${BRANCH}"
