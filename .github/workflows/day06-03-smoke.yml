@@ -38,7 +38,11 @@
 name: day06 smoke
 
 # TODO: on
-on: push
+on:
+  push:
+    paths:
+      - 'day06-cicd-first-workflow/**'
+      - '.github/workflows/day06-03-smoke.yml'
 permissions:
   contents: read
 

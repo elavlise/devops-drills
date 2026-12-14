@@ -27,7 +27,11 @@
 
 name: day06 info
 
-on: push                         # TODO: 错误 1
+on:
+  push:                         # TODO: 错误 1
+    paths:
+      - 'day06-cicd-first-workflow/**'
+      - '.github/workflows/day06-02-info.yml'
 
 jobs:
   info:

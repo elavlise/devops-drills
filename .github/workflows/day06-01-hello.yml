@@ -20,7 +20,11 @@
 name: day06 hello
 
 # TODO: 写触发条件（一行就够）
-on: push
+on:
+  push:
+    paths:
+      - 'day06-cicd-first-workflow/**'
+      - '.github/workflows/day06-01-hello.yml'
 jobs:
   hello:
     # TODO: 指定 runner（runs-on）
