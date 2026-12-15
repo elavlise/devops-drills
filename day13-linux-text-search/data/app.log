@@ -1,0 +1,30 @@
+2026-12-15T09:00:01Z INFO [api] service starting version=1.4.2
+2026-12-15T09:00:02Z INFO [db] connection pool ready size=20
+2026-12-15T09:00:05Z INFO [api] GET /healthz 200 req=req-1001
+2026-12-15T09:01:10Z INFO [api] GET /users 200 req=req-1002
+2026-12-15T09:01:12Z WARN [db] slow query 1200ms req=req-1003
+2026-12-15T09:02:30Z INFO [api] POST /orders 201 req=req-1004
+2026-12-15T09:03:01Z ERROR [payment] upstream Timeout after 5000ms req=req-1005
+2026-12-15T09:03:02Z INFO [api] POST /orders 502 req=req-1005
+2026-12-15T09:03:40Z WARN [cache] redis latency 300ms
+2026-12-15T09:04:00Z INFO [api] GET /users 200 req=req-1006
+2026-12-15T09:05:15Z ERROR [db] deadlock detected req=req-1007
+2026-12-15T09:05:16Z INFO [api] PUT /users/42 500 req=req-1007
+2026-12-15T09:06:00Z INFO [api] GET /healthz 200 req=req-1008
+2026-12-15T09:07:22Z WARN [api] rate limit close to quota client=app-b
+2026-12-15T09:08:05Z ERROR [payment] upstream timeout after 5000ms req=req-1009
+2026-12-15T09:08:06Z INFO [api] POST /orders 502 req=req-1009
+2026-12-15T09:09:00Z INFO [scheduler] job cleanup started
+2026-12-15T09:09:30Z INFO [scheduler] job cleanup finished removed=118
+2026-12-15T09:10:11Z WARN [disk] /var usage 85%
+2026-12-15T09:11:45Z ERROR [auth] invalid token signature req=req-1010
+2026-12-15T09:11:46Z INFO [api] GET /admin 401 req=req-1010
+2026-12-15T09:12:00Z INFO [api] GET /healthz 200 req=req-1011
+2026-12-15T09:13:33Z ERROR [payment] TIMEOUT waiting for bank gateway req=req-1012
+2026-12-15T09:13:34Z INFO [api] POST /orders 504 req=req-1012
+2026-12-15T09:14:10Z WARN [db] slow query 2100ms req=req-1013
+2026-12-15T09:15:00Z INFO [api] GET /users 200 req=req-1014
+2026-12-15T09:16:20Z ERROR [disk] write failed: no space left on device
+2026-12-15T09:16:21Z INFO [api] service degraded, switching to read-only
+2026-12-15T09:17:00Z INFO [api] GET /healthz 200 req=req-1015
+2026-12-15T09:18:45Z INFO [api] shutdown requested by operator
