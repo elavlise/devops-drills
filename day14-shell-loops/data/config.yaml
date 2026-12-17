@@ -1,0 +1,6 @@
+app:
+  name: web
+  log_path: C:\data\logs
+
+# replicas
+replicas: 3

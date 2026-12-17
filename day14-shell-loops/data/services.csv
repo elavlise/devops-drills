@@ -1,0 +1,7 @@
+name,port,state
+web,8080,yes
+api,9000,no
+# legacy,1234,yes
+
+worker,7000,yes
+cache,6379,no
