@@ -1,0 +1,60 @@
+---
+# 练习 3：用 playbook 部署一个 nginx 静态站点（在 TODO 处手写，约 15 行）
+#
+# 需求：
+#   1) 安装 nginx
+#   2) 建目录 /var/www/day17，权限 0755
+#   3) 把 files/index.html 复制到 /var/www/day17/index.html，权限 0644
+#   4) 把 files/day17.conf 复制到 /etc/nginx/sites-available/day17.conf，权限 0644
+#   5) 建软链接：/etc/nginx/sites-enabled/day17.conf  指向  /etc/nginx/sites-available/day17.conf
+#   6) 删掉 nginx 自带的默认站点链接 /etc/nginx/sites-enabled/default
+#      （不删的话，两个站点都声明了 default_server，nginx -t 会报错）
+#
+# 验收（check.sh 会做）：
+#   - 第 5 步的链接指向正确，第 6 步的文件不存在
+#   - 容器里 nginx -t 通过；启动 nginx 后访问 http://localhost 能看到 "Deployed by Ansible - Day17"
+#   - 连续跑两次，第二次 changed=0
+#
+# 跳一跳：第 5 步 file 模块建链接时，path 和 src 谁是谁？README 里有，别弄反。
+
+- name: Day17 ex3 - static site
+  hosts: web
+
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        # TODO（2 行）
+        name: nginx
+        state: present
+
+    - name: Create web root
+      ansible.builtin.file:
+        # TODO（3 行）
+        path: /var/www/day17
+        state: directory
+        mode: "0755"
+    - name: Copy index.html
+      ansible.builtin.copy:
+        # TODO（3 行）
+        src: files/index.html
+        dest: /var/www/day17/index.html
+        mode: "0644"
+    - name: Copy site config
+      ansible.builtin.copy:
+        # TODO（3 行）
+        src: files/day17.conf
+        dest: /etc/nginx/sites-available/day17.conf
+        mode: "0644"
+
+    - name: Enable site
+      ansible.builtin.file:
+        # TODO（3 行）
+        path: /etc/nginx/sites-enabled/day17.conf
+        state: link
+        src: /etc/nginx/sites-available/day17.conf
+
+    - name: Disable default site
+      ansible.builtin.file:
+        # TODO（2 行）
+        path: /etc/nginx/sites-enabled/default
+        state: absent

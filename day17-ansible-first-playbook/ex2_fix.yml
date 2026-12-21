@@ -1,0 +1,44 @@
+---
+# 练习 2：改错。下面一共 4 处错误，每处上方都有「错误 N」注释标出位置和错误类型。
+#
+# 修好之后的效果：
+#   1) 安装软件包 jq
+#   2) 目录 /etc/day17，权限 0755
+#   3) 把本目录的 files/app.conf 复制成 /etc/day17/app.conf，权限 0644
+#   4) 目录 /etc/day17/secrets，权限 0700（只有 root 能进）
+#
+# 要求：只改有错的地方，不要整段重写；连续跑两次，第二次 changed=0
+# 提示：先跑 ansible-playbook --syntax-check ex2_fix.yml 修结构类错误（错误 1、3），
+#       再真正运行 ansible-playbook ex2_fix.yml：错误 2 运行时才报错；错误 4 根本不报错，要用 stat 看
+
+- name: Day17 ex2 - fix me
+  hosts: web
+
+  tasks:
+    - name: Install jq
+      # 错误 1（模块名拼错了）
+      ansible.builtin.package:
+        name: jq
+        state: present
+
+    - name: Create /etc/day17
+      ansible.builtin.file:
+        path: /etc/day17
+        # 错误 2（state 的取值不存在，去 README 里找 file 模块 state 的合法取值）
+        state: directory
+        mode: "0755"
+
+    - name: Copy app.conf
+      ansible.builtin.copy:
+        src: files/app.conf
+      # 错误 3（缩进：下面两行应该属于哪个模块？）
+        dest: /etc/day17/app.conf
+        mode: "0644"
+
+    - name: Create secrets dir
+      ansible.builtin.file:
+        path: /etc/day17/secrets
+        state: directory
+        # 错误 4（mode 的写法。不信可以先不改，跑完用
+        #         docker exec day17-web stat -c '%a' /etc/day17/secrets 看实际权限）
+        mode: "700"

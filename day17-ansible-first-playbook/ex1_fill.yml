@@ -1,0 +1,41 @@
+---
+# 练习 1：填空（共 5 个 TODO，每个写 1–2 行）
+#
+# 目标：在 web 组的机器上
+#   1) 安装软件包 tree
+#   2) 创建目录 /opt/drills，权限 0755
+#   3) 写入文件 /etc/motd，内容恰好一行：Managed by Ansible - Day17
+#      （行尾要有换行符），权限 0644
+#
+# 规则：
+#   - 模块一律用完整名 ansible.builtin.xxx（已经写好了，别改）
+#   - mode 一律写成带引号的 4 位字符串，例如 "0644"
+#   - 连续跑两次，第二次的 PLAY RECAP 必须是 changed=0
+#
+# 自己跑：./lab.sh up  然后  ansible-playbook ex1_fill.yml
+
+- name: Day17 ex1 - basic modules
+  # TODO 1：hosts 填 inventory.ini 里的组名（1 行，改下面这行）
+  hosts: web
+
+  tasks:
+    - name: Install tree
+      ansible.builtin.package:
+        name: tree
+        # TODO 2：用 state 声明「这个包要装上」（1 行）
+        state: present
+
+    - name: Create /opt/drills
+      ansible.builtin.file:
+        path: /opt/drills
+        # TODO 3：用 state 声明「这是一个目录」，再用 mode 设权限 0755（2 行）
+        state: directory
+        mode: "0755"
+
+    - name: Write /etc/motd
+      ansible.builtin.copy:
+        # TODO 4：dest 写目标路径，mode 设权限 0644（2 行）
+        # TODO 5：用 content 直接写文件内容，用双引号包住，末尾加 \n（1 行）
+        dest: /etc/motd
+        mode: "0644"
+        content: "Managed by Ansible - Day17\n"
