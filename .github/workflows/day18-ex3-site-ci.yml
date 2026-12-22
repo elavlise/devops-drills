@@ -1,0 +1,70 @@
+# Day 18 · 练习 3（小实战，下半部分）· 在 CI 上跑站点检查脚本
+#
+# 先完成上半部分：day18-cicd-runner-checkout/ex3/ci/check-site.sh
+#
+# 场景：仓库里有一个静态网站 day18-cicd-runner-checkout/ex3/site/。
+# 每次有人改了网站或这个 workflow，CI 要自动跑检查脚本；
+# 并且还要证明「检查脚本在页面不存在时真的会失败」——一个永远成功的检查等于没有检查。
+#
+# 要求（参考 README 第 3、4、5 节）：
+#   TODO 1：在顶层用 defaults 设置：所有 run 步骤用 bash，
+#           并且都在 day18-cicd-runner-checkout/ex3 目录下执行（4 行）
+#   TODO 2：job 跑在 Ubuntu 24.04 runner 上
+#   TODO 3：第一步 checkout（name 叫 Checkout，用 v6）
+#   TODO 4：加一个 step，name 叫 "Run site check"，
+#           用 ./ 的方式执行检查脚本，检查 site 目录（一行命令）
+#   TODO 5（跳一跳）：加一个 step，name 叫 "Script must fail on missing page"，多行 run：
+#           - 用 if 执行检查脚本去检查一个不存在的目录 no-such-dir
+#           - 如果它居然成功了：往 stderr 打印 "ERROR: 检查脚本面对不存在的目录居然成功了"，exit 1
+#           - 否则（if 结束之后）：打印 "OK: 检查脚本正确地失败了"
+#           提示：README 第 4 节「用退出码写判断」
+#
+# 注意：因为 TODO 1 设了 working-directory，TODO 4、5 里的路径是相对 ex3 目录写的。
+# 检查：bash day18-cicd-runner-checkout/check.sh
+
+name: day18-ex3-site-ci
+
+on:
+  push:
+    paths:
+      - ".github/workflows/day18-ex3-site-ci.yml"
+      - "day18-cicd-runner-checkout/ex3/**"
+  pull_request:
+    paths:
+      - ".github/workflows/day18-ex3-site-ci.yml"
+      - "day18-cicd-runner-checkout/ex3/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read # 照抄即可（CI/CD 第 4 课详讲）
+
+# TODO 1
+defaults:
+  run:
+    shell: bash
+    working-directory: day18-cicd-runner-checkout/ex3
+
+jobs:
+  site-check:
+    # TODO 2
+    runs-on: ubuntu-24.04
+    steps:
+      # TODO 3
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Show where we are
+        run: pwd
+
+      # TODO 4
+      - name: Run site check
+        run: ./ci/check-site.sh site
+      # TODO 5
+      - name: Script must fail on missing page
+        run: |
+            if ./ci/check-site.sh no-such-dir; then
+              echo ERROR: 检查脚本面对不存在的目录居然成功了 >&2
+              exit 1
+            else
+              echo OK: 检查脚本正确地失败了
+            fi

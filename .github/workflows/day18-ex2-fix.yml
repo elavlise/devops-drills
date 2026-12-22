@@ -1,0 +1,42 @@
+# Day 18 · 练习 2（改错）
+#
+# 这个 workflow 有 4 处错误，每处上方都有 BUG 注释，标明了位置和错误类型。
+# 把它们全部改对。不要删掉任何步骤，不要改步骤的 name。
+#
+# 检查：bash day18-cicd-runner-checkout/check.sh
+# 提示：先跑一次 actionlint .github/workflows/day18-ex2-fix.yml，看它能帮你找出哪几个。
+#       有一个 BUG 是 actionlint 查不出来的，只能靠你自己读懂 README 第 3 节。
+
+name: day18-ex2-fix
+
+on:
+  push:
+    paths:
+      - ".github/workflows/day18-ex2-fix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read # 照抄即可（CI/CD 第 4 课详讲）
+
+jobs:
+  build-info:
+    # BUG 1（runner 标签）：这个标签不存在，job 会一直卡在 Queued。改成 Ubuntu 24.04 的正确标签。
+    runs-on: ubuntu-24.04
+    steps:
+
+
+      - name: Checkout
+        uses: actions/checkout@v6
+      # BUG 2（步骤顺序）：这一步要读仓库里的文件，但它执行的时候工作区还是空的。
+      - name: Show lesson files
+        run: ls day18-cicd-runner-checkout
+
+      # BUG 3（YAML 多行语法）：作者想执行两条 echo，实际只执行了一条，输出粘成了一行。
+      - name: Two commands
+        run: |
+          echo "sha=$GITHUB_SHA"
+          echo "ref=$GITHUB_REF_NAME"
+
+      # BUG 4（Shell 引号）：actionlint 会通过 shellcheck 报 SC2086。
+      - name: Workspace
+        run: echo "Workspace is $GITHUB_WORKSPACE"

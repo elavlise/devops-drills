@@ -1,0 +1,50 @@
+# Day 18 · 练习 1（填空）· runner 与 checkout
+#
+# 目标：看清楚「checkout 之前工作区是空的，checkout 之后才有代码」。
+#
+# 要求（共 4 个 TODO，每个写 1–2 行，参考 README 第 1、2、3、7 节）：
+#   TODO 1：job 跑在 GitHub 托管的 Ubuntu 24.04 runner 上（写死版本号，不要用 latest）
+#   TODO 2：在两个已有步骤之间加一个 step：name 叫 Checkout，用 actions/checkout 的 v6
+#   TODO 3：给 "After checkout" 步骤写一个多行 run，依次执行三条命令：
+#             pwd
+#             ls -la
+#             显示 day18-cicd-runner-checkout/README.md 的前 5 行（head -n 5）
+#   TODO 4：给 "Runner info" 步骤写一个单行 run，打印  Runner OS is <操作系统>
+#           操作系统用环境变量 RUNNER_OS 取，注意引号
+#           （为什么不用冒号？看 README 第 3 节「冒号+空格」）
+#
+# 只改 TODO 的地方。检查：bash day18-cicd-runner-checkout/check.sh
+# push 之后到 GitHub 的 Actions 页面看日志：对比第一步和 "After checkout" 的 ls 输出。
+
+name: day18-ex1-runner
+
+on:
+  push:
+    paths:
+      - ".github/workflows/day18-ex1-runner.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read # 照抄即可：只给读代码的权限（CI/CD 第 4 课详讲）
+
+jobs:
+  inspect:
+    # TODO 1
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Before checkout - workspace is empty
+        run: ls -la "$GITHUB_WORKSPACE"
+
+      # TODO 2
+      - name: Checkout                  # 步骤的显示名，自己起
+        uses: actions/checkout@v6
+
+      - name: After checkout
+        run: |
+            pwd
+            ls -la
+            head -n 5 day18-cicd-runner-checkout/README.md
+
+      - name: Runner info
+        # TODO 4
+        run: echo "Runner OS is ${RUNNER_OS}"
