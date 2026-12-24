@@ -1,0 +1,10 @@
+2026-12-24 08:00:01 INFO  service started
+2026-12-24 08:00:05 INFO  connected to db
+2026-12-24 08:01:12 WARN  slow query 1200ms
+2026-12-24 08:02:30 ERROR payment timeout order=1001
+2026-12-24 08:03:01 INFO  health check ok
+2026-12-24 08:04:44 ERROR disk write failed /var/data
+2026-12-24 08:05:10 WARN  retrying connection
+2026-12-24 08:06:00 INFO  health check ok
+2026-12-24 08:07:21 ERROR cache unavailable
+2026-12-24 08:08:02 INFO  request served
