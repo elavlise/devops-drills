@@ -1,0 +1,10 @@
+# 练习 3 的 .dockerignore：用「白名单」写法 —— 先排除一切，再把需要的文件一个个放回来。
+# 这次构建只需要 3 个文件：default.conf、robots.txt、site.tar.gz。
+# check.sh 会在临时副本里放进 .env、debug.log、drafts/wip.html，它们一个都不许进构建上下文。
+
+# TODO 6：写 1 行，排除所有东西
+*
+# TODO 7：写 3 行，把需要的 3 个文件逐个放回来
+!default.conf
+!robots.txt
+!site.tar.gz

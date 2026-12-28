@@ -1,0 +1,8 @@
+# 练习 2 的 .dockerignore
+
+# 排除本地日志（这一行是对的）
+*.log
+
+# 错误 2（排除范围太大）：本意只是排除 assets 目录里体积很大的 Photoshop 设计稿（扩展名 .psd），
+# 但下面这一行把整个 assets 目录都排除了，于是 Dockerfile 里的 COPY assets/banner.txt 找不到文件。
+assets/*.psd
