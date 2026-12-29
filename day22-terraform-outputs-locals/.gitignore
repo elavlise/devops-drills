@@ -1,0 +1,9 @@
+# Terraform 本地缓存的 provider 插件，体积大，可以随时用 terraform init 重新下载
+.terraform/
+
+# state 文件可能含敏感值（明文），绝不提交
+*.tfstate
+*.tfstate.*
+
+# 练习 3 生成的配置文件（check.sh 跑完会 destroy 掉，这里再保险一下）
+ex3-config-file/*.env
