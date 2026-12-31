@@ -1,0 +1,55 @@
+---
+# ============================================================================
+# 练习 3（小实战）· 部署一个静态站点目录，并能自动纠正「配置漂移」
+#
+# 场景：有人会时不时手动登上机器改配置、误删文件。你的 playbook 要做到：
+#   - 第一次跑：把站点搭好
+#   - 再跑：什么都不动（changed=0）
+#   - 有人手动改坏之后再跑：只修被改坏的那几处，其余不动
+#
+# 骨架已经搭好，play 头部和每个 task 的 name 都写好了。
+# 你要做的：在每个 "# TODO" 下面写出这个 task 的模块和参数（共约 12–15 行）。
+# 规则：
+#   - 只用 ansible.builtin.file / copy / lineinfile / command，禁止用 shell
+#   - changed_when 整个文件里只允许出现 1 次（只给真正只读的那个 task 用）
+#   - 所有路径都以 "{{ playbook_dir }}/sandbox/ex3/site" 开头（照抄这个写法，记得带双引号）
+#
+# 验收：bash check.sh 3
+#   检查器会：连跑两次 → 手动把 site.conf 改成 listen=80 并删掉 index.html → 再跑一次，
+#   要求这一次 changed=2（正好修好这两处），而且你没管的那行 workers=4 要原样保留。
+# ============================================================================
+- name: Ex3 - deploy static site idempotently
+  hosts: local
+  gather_facts: false # 照抄即可
+
+  tasks:
+    - name: Ensure site directory exists
+      # TODO: 用 file 模块，确保 sandbox/ex3/site 是一个目录，权限 "0755"
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/sandbox/ex3/site"
+        state: directory
+        mode: "0755"
+
+    - name: Deploy index.html
+      # TODO: 用 copy 模块，把本课 files/ 文件夹里的 index.html 复制到 site 目录下，权限 "0644"
+      #       提示：src 只写文件名 index.html 就行，Ansible 会自动去 files/ 里找（README 3.2 节）
+      ansible.builtin.copy:
+        src: index.html
+        dest: "{{ playbook_dir }}/sandbox/ex3/site"
+        mode: "0644"
+
+    - name: Ensure listen port is 8080
+      # TODO: 用 lineinfile 模块，确保 site/site.conf 里有且只有一行 listen=8080
+      #       要求：文件不存在时自动创建；已有 listen=别的值 时改那一行；权限 "0644"
+      ansible.builtin.lineinfile:
+        path: "{{ playbook_dir }}/sandbox/ex3/site/site.conf"
+        regexp: "^listen="
+        line: "listen=8080"
+        create: true
+        mode: "0644"
+
+    - name: List site directory (read-only)
+      # TODO: 用 command 模块执行 ls -l 加上 site 目录路径
+      #       这是只读操作，不能让它每次都报 changed
+      ansible.builtin.command: ls -l "{{ playbook_dir }}/sandbox/ex3/site"
+      changed_when: false

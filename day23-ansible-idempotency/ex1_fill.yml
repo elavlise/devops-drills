@@ -1,0 +1,50 @@
+---
+# ============================================================================
+# 练习 1（填空）· 用「天生幂等」的模块写一份配置
+#
+# 目标：这份 playbook 连跑两次，第二次的 PLAY RECAP 必须是 changed=0。
+#
+# 你要做的：把下面 5 处 "__TODO__"（连同两边的双引号一起）替换成正确的值。
+#   - 只改带 "# TODO(n)" 的那一行，别的行一个字都不用动。
+#   - 每处只写一个值，不要多写行。
+#   - 引号规则：TODO(1)(2)(4)(5) 的新值要带双引号，写成 "这种样子"；
+#               TODO(3) 是布尔值，不带引号。
+#
+# 运行（在本课文件夹里）：
+#   ansible-playbook -i inventory.ini ex1_fill.yml
+#   ansible-playbook -i inventory.ini ex1_fill.yml   # 再跑一次，看 changed= 是不是 0
+#
+# 验收：bash check.sh 1
+# ============================================================================
+- name: Ex1 - idempotent config for demo app
+  hosts: local
+  gather_facts: false # 照抄即可：不收集主机信息，跑得更快（Ansible 第 5 课详讲 facts）
+
+  tasks:
+    # 任务 1：确保 app 目录存在。
+    # {{ playbook_dir }} 照抄即可：它是 Ansible 自带变量，等于这个 yml 所在的目录（Ansible 第 5 课详讲变量）
+    - name: Ensure app directory exists
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/sandbox/ex1/app"
+        state: "directory" # TODO(1) 要的是「目录」，file 模块里这个值叫什么？看 README 第 3.2 节
+        mode: "0755"
+
+    # 任务 2：写一个固定内容的配置文件，权限是 rw-r--r--
+    - name: Write app.conf
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/sandbox/ex1/app/app.conf"
+        content: |
+          name=demo
+          port=8080
+        mode: "0644" # TODO(2) rw-r--r-- 的四位数字写法，记得保留引号
+
+    # 任务 3：确保 runtime.env 里「有且只有一行」MAX_CONN=100
+    #   - 文件不存在时要自动创建
+    #   - 如果文件里已经有一行 MAX_CONN=别的数字，要把那一行改成 MAX_CONN=100，而不是再加一行
+    - name: Ensure MAX_CONN is 100 in runtime.env
+      ansible.builtin.lineinfile:
+        path: "{{ playbook_dir }}/sandbox/ex1/app/runtime.env"
+        create: "true" # TODO(3) 文件不存在时要不要创建？填 true 或 false（不带引号）
+        regexp: "^MAX_CONN=" # TODO(4) 正则：匹配「以 MAX_CONN= 开头」的行
+        line: "MAX_CONN=100" # TODO(5) 这一行最终应该长什么样（原样文字）
+        mode: "0644"

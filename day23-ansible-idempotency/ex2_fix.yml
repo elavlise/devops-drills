@@ -1,0 +1,55 @@
+---
+# ============================================================================
+# 练习 2（改错）· 一份「第一次能跑、多跑就出事」的 playbook
+#
+# 这份 playbook 第一次运行是成功的，看起来没毛病。但它有 4 个幂等性 bug：
+# 连跑两次，要么第二次直接报错，要么 changed 永远不是 0，要么文件越写越长。
+#
+# 每个 bug 上方都有一行 "# BUG n ↓"，说明了错误类型和修法方向。
+# 你要做的：只改 BUG 标注下面那一个 task，让整份 playbook 满足：
+#   1) 连跑两次都成功（failed=0）
+#   2) 第二次运行 changed=0
+#   3) 整个文件里不再出现 ansible.builtin.shell
+#   4) app.env 里 LOG_LEVEL=info 只有一行，不管跑多少次
+#
+# 运行：ansible-playbook -i inventory.ini ex2_fix.yml   （跑两次）
+# 验收：bash check.sh 2
+# ============================================================================
+- name: Ex2 - fix the non-idempotent playbook
+  hosts: local
+  gather_facts: false # 照抄即可
+
+  tasks:
+    # BUG 1 ↓ 错误类型：用 shell 去做「有现成模块」的事 → 每次都报 changed。
+    #         修法方向：换成 README 3.2 节的 file 模块（state 用目录那个值，mode 用 "0755"）。
+    - name: Create logs directory
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/sandbox/ex2/logs"
+        state: directory
+        mode: "0755"
+
+    # BUG 2 ↓ 错误类型：>> 追加 → 每跑一次文件里就多一行 LOG_LEVEL=info。
+    #         修法方向：换成 README 3.3 节的 lineinfile 模块（文件不存在要能自动创建，mode 用 "0644"）。
+    - name: Set log level in app.env
+      ansible.builtin.lineinfile:
+        path: "{{ playbook_dir }}/sandbox/ex2/app.env"  # ① 要改的文件
+        regexp: "^LOG_LEVEL"                               # ② 用正则找「旧的那一行」
+        line: "LOG_LEVEL=info"                               # ③ 那一行最终应该长这样
+        create: true                                       # ④ 文件不存在就新建
+        mode: "0644"                                       # ⑤ 新建时的权限
+
+    # BUG 3 ↓ 错误类型：只读命令（只是查看，不改任何东西）却每次都报 changed。
+    #         修法方向：模块不用换，给这个 task 加一行 README 3.4 节讲的参数。
+    - name: Show OS kernel name (read-only check)
+      ansible.builtin.command: uname -s
+      changed_when: false
+
+    # BUG 4 ↓ 错误类型：一次性初始化命令没有「已完成」判断 →
+    #         第二次运行时 ssh-keygen 发现密钥已存在，会问要不要覆盖，结果 task 失败。
+    #         修法方向：模块不用换，把命令挪到 cmd: 下面，再加上 README 3.4 节讲的 creates: 参数
+    #         （值 = 这条命令会生成的那个私钥文件的完整路径）。
+    #         注意：这个私钥在 sandbox/ 里，.gitignore 已经忽略了它，永远不要把私钥 commit 进 git。
+    - name: Generate deploy key (one-time init)
+      ansible.builtin.command:
+        cmd: ssh-keygen -t ed25519 -N "" -q -f "{{ playbook_dir }}/sandbox/ex2/deploy_key"
+        creates: "{{ playbook_dir }}/sandbox/ex2/deploy_key"
