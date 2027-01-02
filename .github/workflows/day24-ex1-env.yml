@@ -1,0 +1,59 @@
+# ============================================================
+# Day 24 · 练习 1：三层 env + 默认环境变量 + GITHUB_ENV（填空）
+# ============================================================
+# 要求：
+#   - 只改 TODO 标出的地方，每个 TODO 写 1–2 行。
+#   - run 脚本里读变量一律用 shell 写法 "$VAR"（加双引号），不要用 ${{ }}。
+#   - 做完在仓库根目录运行：bash day24-cicd-env-secrets/check.sh
+#   - 本地全绿后 push，去 GitHub 的 Actions 页面看这个 workflow 的日志。
+# ============================================================
+name: day24-ex1-env
+
+on:
+  push:
+    paths:
+      - ".github/workflows/day24-ex1-env.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# TODO 1：在 workflow 顶层定义环境变量 APP_NAME，值为 drills-app（1 行，注意缩进 2 个空格）
+env:
+  APP_NAME: drills-app
+
+jobs:
+  show-env:
+    runs-on: ubuntu-latest
+    # TODO 2：在 job 层定义环境变量 STAGE，值为 dev（1 行，缩进 6 个空格）
+    env:
+      STAGE: dev
+
+    steps:
+      - name: 读取三层变量
+        # TODO 3：在 step 层定义环境变量 GREETING，值为 hello（1 行，缩进 10 个空格）
+        env:
+          GREETING: hello
+
+        run: |
+          echo "app=$APP_NAME stage=$STAGE greeting=$GREETING"
+
+      - name: 读取 GitHub 自带的默认变量
+        run: |
+          # TODO 4：用 GitHub 自动提供的默认环境变量，打印
+          #   (a) 当前仓库全名（形如 owner/repo）
+          #   (b) 触发这次运行的完整 commit SHA
+          # 要求：用 shell 写法 "$变量名"，不要用双花括号表达式（1–2 行）
+          echo "repo=$GITHUB_REPOSITORY"
+          echo "commit=$GITHUB_SHA"
+
+      - name: 写入 GITHUB_ENV，传给后面的 step
+        run: |
+          # TODO 5：把 BUILD_ID=build-<本次运行编号> 追加写入 GITHUB_ENV 指向的文件
+          # 提示：运行编号在默认变量 GITHUB_RUN_NUMBER 里；文件路径变量要加双引号（1 行）
+          echo "BUILD_ID=build-$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+
+      - name: 读取上一步写入的变量
+        run: |
+          # TODO 6：打印 BUILD_ID 的值，格式：build id is <值>（1 行）
+          echo "build id is $BUILD_ID"

@@ -1,0 +1,68 @@
+# ============================================================
+# Day 24 · 练习 3：最小权限的「构建信息」流水线（骨架，手写约 12–15 行）
+# ============================================================
+# 目标：一个真实项目里很常见的小 job ——
+#   1) GITHUB_TOKEN 只给「读代码」权限；
+#   2) 算出短 SHA 和构建时间，传给后面的 step；
+#   3) 生成 build-info.txt 并打印出来；
+#   4) 用 GITHUB_TOKEN 调 GitHub API 查仓库的默认分支。
+# 规则：
+#   - 所有 ${{ }} 只许出现在 env: 的「变量名: ${{ ... }}」这种行里，
+#     run 脚本里一律用 "$变量"。
+#   - 同一个文件连续重定向 3 次及以上，必须用 { ...; } >> 文件 合并（否则 SC2129）。
+# 做完在仓库根目录运行：bash day24-cicd-env-secrets/check.sh
+# ============================================================
+name: day24-ex3-build-info
+
+on:
+  push:
+    paths:
+      - ".github/workflows/day24-ex3-build-info.yml"
+  workflow_dispatch:
+
+# TODO 1：把 GITHUB_TOKEN 权限收到最小：只允许读仓库内容（2 行）
+permissions:
+  contents: read
+
+jobs:
+  build-info:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 计算构建信息
+        run: |
+          # 下面两行照抄即可（${VAR:0:7} 取前 7 个字符，Shell 后续课详讲；date 的格式参数见 README）
+          short_sha="${GITHUB_SHA:0:7}"
+          build_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # TODO 2：把 SHORT_SHA=<short_sha 的值> 和 BUILD_TIME=<build_time 的值>
+          #   两行追加写入 GITHUB_ENV，让后面的 step 能用（2–4 行)
+          {
+            echo "SHORT_SHA=${short_sha}"
+            echo "BUILD_TIME=${build_time}"
+          } >> "$GITHUB_ENV"
+
+      - name: 生成 build-info.txt
+        run: |
+          # TODO 3：生成 build-info.txt，内容恰好 3 行：
+          #     repo=<仓库全名>        ← 用默认变量
+          #     sha=<短 SHA>           ← 用上一步写入的 SHORT_SHA
+          #     time=<构建时间>        ← 用上一步写入的 BUILD_TIME
+          #   必须用 { ...; } > build-info.txt 一次性写入（3–5 行）
+          {
+          echo "repo=${GITHUB_REPOSITORY}"
+          echo "sha=${SHORT_SHA}"
+          echo "time=${BUILD_TIME}"
+          } > build-info.txt
+          # TODO 4：把 build-info.txt 的内容打印到日志（1 行）
+          cat build-info.txt
+
+      - name: 用 GITHUB_TOKEN 查询默认分支
+        # TODO 5：给这个 step 加 env，把 GITHUB_TOKEN 交给环境变量 GH_TOKEN（2 行）
+        #   gh 命令行工具会自动读取 GH_TOKEN 来认证
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # TODO 6：用 gh api 查询当前仓库，只输出 default_branch 字段（1 行）
+          #   仓库名用默认变量，不要写死
+          gh api "repos/$GITHUB_REPOSITORY" --jq '.default_branch'

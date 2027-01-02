@@ -1,0 +1,56 @@
+# ============================================================
+# Day 24 · 练习 2：改错（共 4 处，每处都标了「错误 N」）
+# ============================================================
+# 这个 workflow 能「看起来能跑」，但有 4 个安全/规范问题。逐个修掉。
+# 修完在仓库根目录运行：bash day24-cicd-env-secrets/check.sh
+#
+# 可选（强烈建议做一次）：在 GitHub 仓库 Settings → Secrets and variables
+#   → Actions → New repository secret，建一个名为 DEMO_TOKEN 的 secret，
+#   值随便填（例如 abc123）。不建也能跑，只是会走「未配置」分支。
+# ============================================================
+name: day24-ex2-permissions
+
+on:
+  push:
+    paths:
+      - ".github/workflows/day24-ex2-permissions.yml"
+  workflow_dispatch:
+
+# 错误 1（权限过大）：这个 workflow 只需要把代码 checkout 下来读一读，
+#   但这里把 GITHUB_TOKEN 的所有权限都开成了「写」。
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 错误 2（上下文名写错）：引用 secret 的表达式有拼写错误。
+      - name: 检查 token 是否配置
+        env:
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+        run: |
+          if [[ -n "$DEMO_TOKEN" ]]; then
+            echo "DEMO_TOKEN 已配置，长度 ${#DEMO_TOKEN}"
+          else
+            echo "DEMO_TOKEN 未配置（这也允许）"
+          fi
+
+      # 错误 3（secret 直接拼进脚本）：secret 被 ${{ }} 直接写进了 run 脚本。
+      #   改成「先放进 step 的 env，脚本里用 "$变量"」。变量名用 DEMO_TOKEN。
+      - name: 模拟调用 API
+        env:
+          DEMO_TOKEN: ${{ secrets.DEMO_TOKEN }}
+        run: |
+          echo "准备调用 API，token 长度 ${#DEMO_TOKEN}"
+
+      # 错误 4（不可信输入直接拼进脚本）：commit message 是任何能提交代码的人
+      #   都能随便写的内容，被 ${{ }} 直接拼进了脚本。变量名用 COMMIT_MSG。
+      - name: 打印提交信息
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+
+          echo "本次提交：$COMMIT_MSG"
